@@ -16,6 +16,13 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
+
+      // Estas dos confifuraciones permite transofar la información
+      // de los dtos establecidos para los query params
+      transform: true,
+      transformOptions: {
+        enableImplicitConversion: true
+      }
     }),
   )
 
