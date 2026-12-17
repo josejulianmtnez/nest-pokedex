@@ -8,17 +8,24 @@ import { CreatePokemonDto } from './dto/create-pokemon.dto.js';
 import { UpdatePokemonDto } from './dto/update-pokemon.dto.js';
 import { PaginationDto } from '../common/dto/pagination.dto.js';
 import { off } from 'process';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class PokemonService {
+
+  private defaultLimit: number;
 
   constructor(
 
     // Inyección de modelos dentro de este servicio
     @InjectModel( Pokemon.name )
-    private readonly pokemonModel : Model<Pokemon>
+    private readonly pokemonModel : Model<Pokemon>,
 
-  ){}
+    private readonly configService : ConfigService,
+
+  ){
+    this.defaultLimit = configService.get<number>('defaultLimit')!
+  }
 
   async create(createPokemonDto: CreatePokemonDto) {
     createPokemonDto.name = createPokemonDto.name.toLocaleLowerCase();
@@ -34,7 +41,8 @@ export class PokemonService {
   }
 
   findAll( paginationDto: PaginationDto ) {
-    const { limit = 10, offset = 0 } = paginationDto;
+
+    const { limit = this.defaultLimit, offset = 0 } = paginationDto;
 
     return this.pokemonModel.find().limit( limit ).skip( offset ).sort({ no: 1 });
   }
