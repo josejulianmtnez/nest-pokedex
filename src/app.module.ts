@@ -6,7 +6,7 @@ import { PokemonModule } from './pokemon/pokemon.module.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { CommonModule } from './common/common.module.js';
 import { SeedModule } from './seed/seed.module.js';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EnvConfiguration } from './config/env.config.js';
 import { JoiValidationSchema } from './config/joi.validation.js';
 
@@ -22,7 +22,13 @@ import { JoiValidationSchema } from './config/joi.validation.js';
       rootPath: join(import.meta.dirname,'..','public')
     }),
 
-    MongooseModule.forRoot( process.env.MONGODB! ),
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: ( configService: ConfigService ) => ({
+        uri: configService.get<string>('MONGODB')
+      })
+    }),
 
     PokemonModule,
 
